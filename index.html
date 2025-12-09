@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bucket Sort Challenge</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .instructions {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        .stat-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            flex: 1;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .timer {
+            color: #f44336;
+        }
+        .numbers-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            min-height: 60px;
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 10px;
+            border: 2px dashed #ccc;
+        }
+        .number-card {
+            background: #667eea;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: grab;
+            font-size: 20px;
+            font-weight: bold;
+            transition: transform 0.2s;
+            user-select: none;
+        }
+        .number-card.decimal {
+            background: #e91e63;
+        }
+        .number-card:hover {
+            transform: scale(1.05);
+        }
+        .number-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+        .buckets {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .bucket {
+            background: white;
+            border: 3px solid #764ba2;
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 150px;
+        }
+        .bucket.drag-over {
+            background: #f0f4ff;
+            border-color: #667eea;
+        }
+        .bucket-label {
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .bucket-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 80px;
+        }
+        .bucket .number-card {
+            font-size: 14px;
+            padding: 8px 12px;
+        }
+        .buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #764ba2;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            border-left: 4px solid #4caf50;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .result.error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+        .difficulty {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .difficulty button {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        .difficulty button.active {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🪣 Bucket Sort Challenge</h1>
+        
+        <div class="instructions">
+            <strong>Challenge Mode:</strong> Sort numbers into buckets as quickly and accurately as possible! You must sort within each bucket too (smallest to largest). Watch the timer and track your moves!
+        </div>
+
+        <div class="difficulty">
+            <button onclick="setDifficulty('easy')" id="btnEasy">Easy</button>
+            <button onclick="setDifficulty('medium')" id="btnMedium" class="active">Medium</button>
+            <button onclick="setDifficulty('hard')" id="btnHard">Hard</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Time</div>
+                <div class="stat-value timer" id="timer">0:00</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Moves</div>
+                <div class="stat-value" id="moves">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Numbers</div>
+                <div class="stat-value" id="numberCount">20</div>
+            </div>
+        </div>
+
+        <div>
+            <h3>Numbers to Sort:</h3>
+            <div class="numbers-container" id="numbersContainer"></div>
+        </div>
+
+        <div>
+            <h3>Buckets:</h3>
+            <div class="buckets" id="bucketsContainer"></div>
+        </div>
+
+        <div class="buttons">
+            <button onclick="checkAnswer()">Check Answer</button>
+            <button onclick="reset()">Reset</button>
+            <button onclick="newProblem()">New Problem</button>
+        </div>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        let numbers = [];
+        let buckets = [];
+        let moveCount = 0;
+        let startTime = null;
+        let timerInterval = null;
+        let difficulty = 'medium';
+
+        const difficultySettings = {
+            easy: { count: 15, buckets: 4, range: 100, decimals: false },
+            medium: { count: 20, buckets: 5, range: 100, decimals: true },
+            hard: { count: 25, buckets: 6, range: 200, decimals: true }
+        };
+
+        function setDifficulty(level) {
+            difficulty = level;
+            document.querySelectorAll('.difficulty button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('btn' + level.charAt(0).toUpperCase() + level.slice(1)).classList.add('active');
+            newProblem();
+        }
+
+        function generateProblem() {
+            const settings = difficultySettings[difficulty];
+            numbers = [];
+            
+            for (let i = 0; i < settings.count; i++) {
+                if (settings.decimals && Math.random() > 0.6) {
+                    numbers.push(Math.floor(Math.random() * settings.range * 10) / 10);
+                } else {
+                    numbers.push(Math.floor(Math.random() * settings.range));
+                }
+            }
+            
+            buckets = [];
+            const bucketSize = settings.range / settings.buckets;
+            
+            for (let i = 0; i < settings.buckets; i++) {
+                const min = Math.floor(i * bucketSize);
+                const max = Math.floor((i + 1) * bucketSize) - (i === settings.buckets - 1 ? 0 : 0.1);
+                buckets.push({
+                    label: `${min}-${Math.floor(max)}`,
+                    min: min,
+                    max: max + 0.9,
+                    items: []
+                });
+            }
+            
+            moveCount = 0;
+            startTime = null;
+            if (timerInterval) clearInterval(timerInterval);
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('timer').textContent = '0:00';
+            document.getElementById('numberCount').textContent = settings.count;
+        }
+
+        function startTimer() {
+            if (startTime === null) {
+                startTime = Date.now();
+                timerInterval = setInterval(updateTimer, 100);
+            }
+        }
+
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function incrementMoves() {
+            moveCount++;
+            document.getElementById('moves').textContent = moveCount;
+        }
+
+        function renderNumbers() {
+            const container = document.getElementById('numbersContainer');
+            container.innerHTML = '';
+            
+            numbers.forEach((num, idx) => {
+                const card = document.createElement('div');
+                card.className = 'number-card';
+                if (num % 1 !== 0) card.classList.add('decimal');
+                card.textContent = num;
+                card.draggable = true;
+                card.dataset.number = num;
+                card.dataset.index = idx;
+                
+                card.addEventListener('dragstart', (e) => {
+                    startTimer();
+                    e.target.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', num);
+                });
+                
+                card.addEventListener('dragend', (e) => {
+                    e.target.classList.remove('dragging');
+                });
+                
+                container.appendChild(card);
+            });
+        }
+
+        function renderBuckets() {
+            const container = document.getElementById('bucketsContainer');
+            container.innerHTML = '';
+            
+            buckets.forEach((bucket, idx) => {
+                const bucketDiv = document.createElement('div');
+                bucketDiv.className = 'bucket';
+                bucketDiv.dataset.bucketIndex = idx;
+                
+                const label = document.createElement('div');
+                label.className = 'bucket-label';
+                label.textContent = bucket.label;
+                
+                const content = document.createElement('div');
+                content.className = 'bucket-content';
+                
+                bucket.items.forEach(num => {
+                    const card = document.createElement('div');
+                    card.className = 'number-card';
+                    if (num % 1 !== 0) card.classList.add('decimal');
+                    card.textContent = num;
+                    card.draggable = true;
+                    card.dataset.number = num;
+                    
+                    card.addEventListener('dragstart', (e) => {
+                        startTimer();
+                        e.target.classList.add('dragging');
+                        e.dataTransfer.setData('text/plain', num);
+                        e.dataTransfer.setData('source', 'bucket-' + idx);
+                    });
+                    
+                    card.addEventListener('dragend', (e) => {
+                        e.target.classList.remove('dragging');
+                    });
+                    
+                    content.appendChild(card);
+                });
+                
+                bucketDiv.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    bucketDiv.classList.add('drag-over');
+                });
+                
+                bucketDiv.addEventListener('dragleave', () => {
+                    bucketDiv.classList.remove('drag-over');
+                });
+                
+                bucketDiv.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    bucketDiv.classList.remove('drag-over');
+                    
+                    const num = parseFloat(e.dataTransfer.getData('text/plain'));
+                    const source = e.dataTransfer.getData('source');
+                    
+                    if (source.startsWith('bucket-')) {
+                        const sourceIdx = parseInt(source.split('-')[1]);
+                        buckets[sourceIdx].items = buckets[sourceIdx].items.filter(n => n !== num);
+                    } else {
+                        numbers = numbers.filter(n => n !== num);
+                    }
+                    
+                    buckets[idx].items.push(num);
+                    incrementMoves();
+                    render();
+                });
+                
+                bucketDiv.appendChild(label);
+                bucketDiv.appendChild(content);
+                container.appendChild(bucketDiv);
+            });
+            
+            const numbersContainer = document.getElementById('numbersContainer');
+            numbersContainer.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+            
+            numbersContainer.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const num = parseFloat(e.dataTransfer.getData('text/plain'));
+                const source = e.dataTransfer.getData('source');
+                
+                if (source.startsWith('bucket-')) {
+                    const sourceIdx = parseInt(source.split('-')[1]);
+                    buckets[sourceIdx].items = buckets[sourceIdx].items.filter(n => n !== num);
+                    numbers.push(num);
+                    incrementMoves();
+                    render();
+                }
+            });
+        }
+
+        function render() {
+            renderNumbers();
+            renderBuckets();
+            document.getElementById('result').classList.remove('show');
+        }
+
+        function checkAnswer() {
+            const resultDiv = document.getElementById('result');
+            
+            if (numbers.length > 0) {
+                resultDiv.textContent = 'Not all numbers have been sorted into buckets yet!';
+                resultDiv.classList.remove('error');
+                resultDiv.classList.add('show');
+                return;
+            }
+            
+            let correct = true;
+            let errors = [];
+            
+            buckets.forEach((bucket, idx) => {
+                bucket.items.forEach(num => {
+                    if (num < bucket.min || num > bucket.max) {
+                        correct = false;
+                        errors.push(`${num} is in wrong bucket`);
+                    }
+                });
+                
+                for (let i = 0; i < bucket.items.length - 1; i++) {
+                    if (bucket.items[i] > bucket.items[i + 1]) {
+                        correct = false;
+                        errors.push(`Bucket ${bucket.label} is not sorted correctly`);
+                        break;
+                    }
+                }
+            });
+            
+            if (correct) {
+                if (timerInterval) clearInterval(timerInterval);
+                const time = document.getElementById('timer').textContent;
+                resultDiv.textContent = `🎉 Perfect! You completed it in ${time} with ${moveCount} moves!`;
+                resultDiv.classList.remove('error');
+            } else {
+                resultDiv.textContent = '❌ Not quite right. ' + [...new Set(errors)].join('. ');
+                resultDiv.classList.add('error');
+            }
+            
+            resultDiv.classList.add('show');
+        }
+
+        function reset() {
+            buckets.forEach(bucket => {
+                numbers.push(...bucket.items);
+                bucket.items = [];
+            });
+            moveCount = 0;
+            startTime = null;
+            if (timerInterval) clearInterval(timerInterval);
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('timer').textContent = '0:00';
+            render();
+        }
+
+        function newProblem() {
+            generateProblem();
+            render();
+        }
+
+        generateProblem();
+        render();
+    </script>
+</body>
+</html>
